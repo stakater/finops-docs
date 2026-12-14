@@ -49,9 +49,6 @@ The manager's `secretKeyRef` entries are not optional, so a missing Secret or a 
 | `secrets.opencost` | `finops-operator-opencost-config` | Secret holding key `OPENCOST_CONNECTION_STRING`. Mandatory: the manager refuses to start without a value. |
 | `secrets.prometheus` | `finops-operator-prometheus-config` | Referenced by no chart template, so it changes nothing on the Helm path. |
 
-!!! warning
-    `secrets.prometheus` is inert under Helm but not under Operator Lifecycle Manager. The bundle's ClusterServiceVersion wires a `PROMETHEUS_URL` variable from that Secret with a non-optional `secretKeyRef`, so an OLM install needs the Secret to exist and to carry a `PROMETHEUS_URL` key even though nothing in the operator reads the value. See [PROMETHEUS_URL](#prometheus_url).
-
 ### Starter resources
 
 The chart can create one `CostJob` of each type and one `PriceBook`. All three are off by default, so a default install reconciles nothing until you author those resources yourself.
@@ -145,8 +142,6 @@ The manager validates four variables at startup and exits if any is empty, so th
 #### PROMETHEUS_URL
 
 `PROMETHEUS_URL` is not required in controller mode. It appears nowhere in the operator's Go source, and the startup validation covers only the four variables above, so the manager starts and runs without it. Prometheus is a dependency of OpenCost rather than of the operator: OpenCost queries it, and the operator queries OpenCost.
-
-The name survives in one place. The bundle's ClusterServiceVersion still declares a `PROMETHEUS_URL` variable sourced from the Prometheus Secret with a non-optional `secretKeyRef`, so on the OLM path the Secret and the key must exist for the pod to start even though the value is never used. On the Helm path no template references it at all.
 
 ### The allocation CronJob
 

@@ -17,7 +17,7 @@ The FinOps Gateway that the chart deploys alongside the operator reads the same 
 
 One more credential-shaped field deserves care. `cloudIntegrationSecret` on a `FinOpsProvider`'s provider option is a plain string on the object's spec, not a reference the operator resolves. In Multi Tenant Operator bundled mode the reconciler copies it verbatim into the `OpenCost` custom resource, and it logs the value at info level on the way through. Anything you put there is readable by anyone who can read the `FinOpsProvider` or the operator's logs.
 
-`secrets.prometheus` is the odd one out: no chart template references it, and the string `PROMETHEUS_URL` appears nowhere in the operator's code. It is mandatory only on the Operator Lifecycle Manager path, where the bundle's ClusterServiceVersion wires it non-optionally even though nothing consumes the value. See [`PROMETHEUS_URL`](configuration.md#prometheus_url).
+`secrets.prometheus` is the odd one out: no chart template references it, and the string `PROMETHEUS_URL` appears nowhere in the operator's code, so no Prometheus Secret is needed on either installation path.
 
 ## What the operator reaches
 
