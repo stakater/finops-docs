@@ -18,7 +18,7 @@ Everywhere else, use the Helm chart. It exposes the whole configuration surface 
 | cert-manager | The Helm path, unless you turn the webhooks off | `certManager.enabled`, which gates an `Issuer` and two `Certificate` objects |
 | PostgreSQL | Both methods | Secret `finops-operator-postgres-config`, key `POSTGRES_CONNECTION_STRING` |
 | OpenCost | Both methods | Secret `finops-operator-opencost-config`, key `OPENCOST_CONNECTION_STRING` |
-| Prometheus | OpenCost, not the operator | Secret `finops-operator-prometheus-config`, key `PROMETHEUS_URL`, referenced only on the OLM path |
+| Prometheus | OpenCost, not the operator | Not read by the operator; OpenCost queries it |
 | Multi Tenant Operator | Optional integration | `MTO_ENABLED`, set from `controllerManager.manager.env.mtoEnabled` |
 
 ### Cluster access and tooling
@@ -56,10 +56,7 @@ OpenCost matters at two moments. The PriceBook reconciler renders the active boo
 
 Prometheus is a dependency of OpenCost, which needs it as a metrics backend, rather than of the operator. No process in the operator reads a Prometheus URL: `PROMETHEUS_URL` appears nowhere in the operator's code.
 
-The Helm chart reflects that. Its `secrets.prometheus` value, default `finops-operator-prometheus-config`, is not referenced by any chart template, so on the Helm path no Prometheus Secret is required.
-
-!!! note
-    The OLM path differs. The `ClusterServiceVersion` still wires `PROMETHEUS_URL` from the `PROMETHEUS_URL` key of `finops-operator-prometheus-config`, and that reference is not optional, so the Secret must exist for the pod to start even though nothing reads the value.
+The Helm chart reflects that. Its `secrets.prometheus` value, default `finops-operator-prometheus-config`, is not referenced by any chart template, so no Prometheus Secret is required on either path.
 
 ### Multi Tenant Operator
 
