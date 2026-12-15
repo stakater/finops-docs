@@ -73,12 +73,5 @@
     "version": "docs-olm-prerequisites",
     "title": "docs-olm-prerequisites",
     "aliases": []
-  },
-  {
-    "version": "ci-docs-target-pull-request",
-    "title": "ci-docs-target-pull-request",
-    "aliases": [
-      "latest"
-    ]
   }
 ]
