@@ -2,6 +2,58 @@
 
 Releases of the FinOps Operator, newest first. Each entry summarises what changed for someone running or configuring the operator; the chart and the operator image share a version.
 
+## v0.2.x
+
+### v0.2.1
+
+_**December 11, 2026**_
+
+Ships FinOps Gateway v0.1.11. Upgrade the operator and the gateway together, since older gateways read allocation columns that this release removes.
+
+#### Features
+
+- PriceBooks are versioned. Editing a PriceBook or switching the active one records a new version, and each hour is priced by the version that was active at its start, so a rate change no longer reprices hours that were collected but not yet finalised. See [PriceBook](concepts/pricebook.md).
+- A Subscription can declare the quantity of a meter instead of having it measured, for resources sold by size such as a VM disk. `usageSources: [{declared: {meter: pvGbHour, value: 80}}]` bills 80 GiB for every active hour at the PriceBook rate and the Offering's margin. `cpuHour`, `gpuHour`, `ramGbHour` and `pvGbHour` can be declared. The value is in the meter's own unit, so `80Gi` is rejected, and the set of declared meters cannot change after creation, only their values.
+- Subscription charge collection runs are now recorded on the CostJob status. Before, only allocation runs were, so a subscription CostJob showed an empty last status even while its Jobs succeeded.
+
+#### Enhancements
+
+- Allocation labels, annotations and namespace labels are stored once per distinct set rather than copied onto every hourly row, where they made up most of each row's size. The upgrade migration rewrites `provider_allocations` and can take a while on a large table, so the manager now has a one-hour startup probe to keep it from being restarted mid-migration. `tenant` is now read from the namespace's `stakater.com/tenant` label only.
+
+#### Bug Fixes
+
+- PV and network usage is billed in full for allocation rows shorter than an hour, such as short-lived pods, restarts and Jobs. Before, it was scaled down as though every row lasted the whole hour. Hours already finalised are not recomputed.
+- The hour in which a Subscription activates or deactivates is billed from OpenCost usage for the active part of that hour only. Before, the whole hour's average was used, so usage from outside the Subscription's active span leaked into its charge. If OpenCost cannot answer, the stored hour is used as before.
+- Hours older than the 744-hour catch-up cap are no longer dropped silently. The collection job logs the dropped range and emits a `ChargeCatchUpCapped` warning event on the Subscription. Idle hours now advance the watermark, hours whose OpenCost fetch failed are retried instead of sealed, and a deactivated Subscription stops producing charges while still billing its last fee period.
+- The cost job prices each hour with the active PriceBook rather than the first one listed, and scopes rows to the real cluster ID.
+- Databases first created by v0.1.1 or v0.1.2 get the missing `content_hash` column. Without it every collection run failed with `offering or subscription not found in versioned mirror`. Restart the manager after upgrading so every Offering and Subscription is mirrored right away.
+- Fixed a Subscription validation rule that used `namespace`, a reserved word in CEL, without escaping it.
+
+#### Changes to behaviour
+
+- `spec.lifecycle.targetRef` is removed from Subscription. It was never fully wired: nothing reconciled a Subscription when its target changed, so deactivation on target deletion only happened by chance. A Subscription that it had already deactivated reports `Active` again after the upgrade but never bills again; delete and recreate it.
+
+### v0.2.0
+
+_**October 7, 2026**_
+
+Ships FinOps Gateway v0.1.7.
+
+#### Features
+
+- Usage sources accept a `labelSelector`, which matches resources by their labels with standard Kubernetes selector semantics. Each source must set at least one of `resourceType`, `name`, `namespace` or `labelSelector`.
+- `Offering.spec.compatibility.requiredOfferings` is enforced. A Subscription to such an Offering activates only while each required offering is actively subscribed elsewhere in the same Subscription family, meaning the tree sharing its root, excluding the Subscription's own descendants. Until then it waits with reason `CompatibilityRequirementNotMet`, and an active Subscription that loses that coverage is deactivated. See [Compatibility and hierarchy](concepts/compatibility-and-hierarchy.md).
+
+#### Bug Fixes
+
+- A Subscription being deleted is now charged for its remaining hours and final fee, and its finalizer is released. Before, every deleting Subscription failed with `not found in versioned mirror` and stayed stuck in deletion.
+- An Offering whose subscription fee `period` cannot be parsed is marked not ready with reason `InvalidSubscriptionFeePeriod`, and the collection job skips its Subscriptions with an error. Before, the period silently fell back to 1. A period of zero is rejected at admission.
+
+#### Changes to behaviour
+
+- `valuationMode: percent` is removed from PriceBook, so creating one is rejected at admission. The mode never priced anything. PriceBooks already stored with it stay ignored for pricing.
+- `namespace` is required on every object reference: `offeringRef`, `parent.subscriptionRef` and `requiredOfferings` entries. A reference is never resolved against the referrer's own namespace.
+
 ## v0.1.x
 
 ### v0.1.7
