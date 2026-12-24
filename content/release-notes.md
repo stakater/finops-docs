@@ -31,7 +31,7 @@ Ships FinOps Gateway v0.1.11. Upgrade the operator and the gateway together, sin
 
 #### Changes to behaviour
 
-- `spec.lifecycle.targetRef` on Subscription is deprecated and ignored. It was never fully wired: nothing reconciled a Subscription when its target changed, so deactivation on target deletion only happened by chance. The field is still accepted so existing manifests stay valid, and will be removed in a future API version. A Subscription that it had already deactivated reports `Active` again after the upgrade but never bills again; delete and recreate it.
+- `spec.lifecycle.targetRef` on Subscription is deprecated and ignored. It was never fully wired: nothing reconciled a Subscription when its target changed, so deactivation on target deletion only happened by chance. The field is still accepted so existing manifests stay valid, and will be removed in a future API version. A Subscription the old gate was holding at `TargetNotFound` activates on its next reconcile and starts billing; one it had already deactivated stays deactivated.
 
 ### v0.2.0
 
