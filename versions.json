@@ -27,7 +27,9 @@
   {
     "version": "renovate-main-npm-minimatch-vulnerability",
     "title": "renovate-main-npm-minimatch-vulnerability",
-    "aliases": []
+    "aliases": [
+      "latest"
+    ]
   },
   {
     "version": "renovate-main-node-26.x",
@@ -72,9 +74,7 @@
   {
     "version": "docs-release-notes-0.2.x",
     "title": "docs-release-notes-0.2.x",
-    "aliases": [
-      "latest"
-    ]
+    "aliases": []
   },
   {
     "version": "docs-olm-prerequisites",
