@@ -3442,17 +3442,6 @@ This documentation is for a pull request deployment and is unreleased, it is onl
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#changes-to-behaviour" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Changes to behaviour
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -3486,17 +3475,6 @@ This documentation is for a pull request deployment and is unreleased, it is onl
     <span class="md-ellipsis">
       
         Bug Fixes
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#changes-to-behaviour_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Changes to behaviour
       
     </span>
   </a>
@@ -3638,7 +3616,7 @@ This documentation is for a pull request deployment and is unreleased, it is onl
 </li>
         
           <li class="md-nav__item">
-  <a href="#changes-to-behaviour_2" class="md-nav__link">
+  <a href="#changes-to-behaviour" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changes to behaviour
@@ -3912,17 +3890,6 @@ This documentation is for a pull request deployment and is unreleased, it is onl
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#changes-to-behaviour" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Changes to behaviour
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -3956,17 +3923,6 @@ This documentation is for a pull request deployment and is unreleased, it is onl
     <span class="md-ellipsis">
       
         Bug Fixes
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#changes-to-behaviour_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Changes to behaviour
       
     </span>
   </a>
@@ -4108,7 +4064,7 @@ This documentation is for a pull request deployment and is unreleased, it is onl
 </li>
         
           <li class="md-nav__item">
-  <a href="#changes-to-behaviour_2" class="md-nav__link">
+  <a href="#changes-to-behaviour" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changes to behaviour
@@ -4307,10 +4263,6 @@ This documentation is for a pull request deployment and is unreleased, it is onl
 <li>Databases first created by v0.1.1 or v0.1.2 get the missing <code>content_hash</code> column. Without it every collection run failed with <code>offering or subscription not found in versioned mirror</code>. Restart the manager after upgrading so every Offering and Subscription is mirrored right away.</li>
 <li>Fixed a Subscription validation rule that used <code>namespace</code>, a reserved word in CEL, without escaping it.</li>
 </ul>
-<h4 id="changes-to-behaviour">Changes to behaviour<a class="headerlink" href="#changes-to-behaviour" title="Permanent link">#</a></h4>
-<ul>
-<li><code>spec.lifecycle.targetRef</code> on Subscription is deprecated and ignored. It was never fully wired: nothing reconciled a Subscription when its target changed, so deactivation on target deletion only happened by chance. The field is still accepted so existing manifests stay valid, and will be removed in a future API version. A Subscription the old gate was holding at <code>TargetNotFound</code> activates on its next reconcile and starts billing; one it had already deactivated stays deactivated.</li>
-</ul>
 <h3 id="v020">v0.2.0<a class="headerlink" href="#v020" title="Permanent link">#</a></h3>
 <p><em><strong>October 7, 2026</strong></em></p>
 <p>Ships FinOps Gateway v0.1.7.</p>
@@ -4323,11 +4275,6 @@ This documentation is for a pull request deployment and is unreleased, it is onl
 <ul>
 <li>A Subscription being deleted is now charged for its remaining hours and final fee, and its finalizer is released. Before, every deleting Subscription failed with <code>not found in versioned mirror</code> and stayed stuck in deletion.</li>
 <li>An Offering whose subscription fee <code>period</code> cannot be parsed is marked not ready with reason <code>InvalidSubscriptionFeePeriod</code>, and the collection job skips its Subscriptions with an error. Before, the period silently fell back to 1. A period of zero is rejected at admission.</li>
-</ul>
-<h4 id="changes-to-behaviour_1">Changes to behaviour<a class="headerlink" href="#changes-to-behaviour_1" title="Permanent link">#</a></h4>
-<ul>
-<li><code>valuationMode: percent</code> is removed from PriceBook, so creating one is rejected at admission. The mode never priced anything. PriceBooks already stored with it stay ignored for pricing.</li>
-<li><code>namespace</code> is required on every object reference: <code>offeringRef</code>, <code>parent.subscriptionRef</code> and <code>requiredOfferings</code> entries. A reference is never resolved against the referrer's own namespace.</li>
 </ul>
 <h2 id="v01x">v0.1.x<a class="headerlink" href="#v01x" title="Permanent link">#</a></h2>
 <h3 id="v017">v0.1.7<a class="headerlink" href="#v017" title="Permanent link">#</a></h3>
@@ -4363,7 +4310,7 @@ This documentation is for a pull request deployment and is unreleased, it is onl
 <li>Collection runs no longer maintain the <code>mv_provider_allocations_summary</code> materialised view. It had no readers left and was rebuilt on every tick, which meant a full re-scan and re-aggregate of <code>provider_allocations</code> growing with retained history. Nothing read from it, so no report changes.</li>
 <li>Dependency and security updates, including the PostgreSQL driver <code>pgx</code> at v5.9.2.</li>
 </ul>
-<h4 id="changes-to-behaviour_2">Changes to behaviour<a class="headerlink" href="#changes-to-behaviour_2" title="Permanent link">#</a></h4>
+<h4 id="changes-to-behaviour">Changes to behaviour<a class="headerlink" href="#changes-to-behaviour" title="Permanent link">#</a></h4>
 <ul>
 <li><code>CostJob.spec.databaseViewsRefreshTimeout</code> now bounds nothing. It is kept on the type so existing objects still apply, and setting it is accepted and changes no behaviour.</li>
 </ul>
