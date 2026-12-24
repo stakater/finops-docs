@@ -2,9 +2,7 @@
   {
     "version": "renovate-0.1-npm-minimatch-vulnerability",
     "title": "renovate-0.1-npm-minimatch-vulnerability",
-    "aliases": [
-      "latest"
-    ]
+    "aliases": []
   },
   {
     "version": "renovate-main-testcafe-3.x-lockfile",
@@ -74,7 +72,9 @@
   {
     "version": "docs-release-notes-0.2.x",
     "title": "docs-release-notes-0.2.x",
-    "aliases": []
+    "aliases": [
+      "latest"
+    ]
   },
   {
     "version": "docs-olm-prerequisites",
