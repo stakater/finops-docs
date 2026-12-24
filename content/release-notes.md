@@ -29,10 +29,6 @@ Ships FinOps Gateway v0.1.11. Upgrade the operator and the gateway together, sin
 - Databases first created by v0.1.1 or v0.1.2 get the missing `content_hash` column. Without it every collection run failed with `offering or subscription not found in versioned mirror`. Restart the manager after upgrading so every Offering and Subscription is mirrored right away.
 - Fixed a Subscription validation rule that used `namespace`, a reserved word in CEL, without escaping it.
 
-#### Changes to behaviour
-
-- `spec.lifecycle.targetRef` on Subscription is deprecated and ignored. It was never fully wired: nothing reconciled a Subscription when its target changed, so deactivation on target deletion only happened by chance. The field is still accepted so existing manifests stay valid, and will be removed in a future API version. A Subscription the old gate was holding at `TargetNotFound` activates on its next reconcile and starts billing; one it had already deactivated stays deactivated.
-
 ### v0.2.0
 
 _**October 7, 2026**_
@@ -48,11 +44,6 @@ Ships FinOps Gateway v0.1.7.
 
 - A Subscription being deleted is now charged for its remaining hours and final fee, and its finalizer is released. Before, every deleting Subscription failed with `not found in versioned mirror` and stayed stuck in deletion.
 - An Offering whose subscription fee `period` cannot be parsed is marked not ready with reason `InvalidSubscriptionFeePeriod`, and the collection job skips its Subscriptions with an error. Before, the period silently fell back to 1. A period of zero is rejected at admission.
-
-#### Changes to behaviour
-
-- `valuationMode: percent` is removed from PriceBook, so creating one is rejected at admission. The mode never priced anything. PriceBooks already stored with it stay ignored for pricing.
-- `namespace` is required on every object reference: `offeringRef`, `parent.subscriptionRef` and `requiredOfferings` entries. A reference is never resolved against the referrer's own namespace.
 
 ## v0.1.x
 
