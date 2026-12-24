@@ -72,6 +72,11 @@
     "aliases": []
   },
   {
+    "version": "docs-release-notes-0.2.x",
+    "title": "docs-release-notes-0.2.x",
+    "aliases": []
+  },
+  {
     "version": "docs-olm-prerequisites",
     "title": "docs-olm-prerequisites",
     "aliases": []
