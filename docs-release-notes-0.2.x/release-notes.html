@@ -4309,7 +4309,7 @@ This documentation is for a pull request deployment and is unreleased, it is onl
 </ul>
 <h4 id="changes-to-behaviour">Changes to behaviour<a class="headerlink" href="#changes-to-behaviour" title="Permanent link">#</a></h4>
 <ul>
-<li><code>spec.lifecycle.targetRef</code> on Subscription is deprecated and ignored. It was never fully wired: nothing reconciled a Subscription when its target changed, so deactivation on target deletion only happened by chance. The field is still accepted so existing manifests stay valid, and will be removed in a future API version. A Subscription that it had already deactivated reports <code>Active</code> again after the upgrade but never bills again; delete and recreate it.</li>
+<li><code>spec.lifecycle.targetRef</code> on Subscription is deprecated and ignored. It was never fully wired: nothing reconciled a Subscription when its target changed, so deactivation on target deletion only happened by chance. The field is still accepted so existing manifests stay valid, and will be removed in a future API version. A Subscription the old gate was holding at <code>TargetNotFound</code> activates on its next reconcile and starts billing; one it had already deactivated stays deactivated.</li>
 </ul>
 <h3 id="v020">v0.2.0<a class="headerlink" href="#v020" title="Permanent link">#</a></h3>
 <p><em><strong>October 7, 2026</strong></em></p>
